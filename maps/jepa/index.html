@@ -277,7 +277,7 @@ if(narrow.matches&&named(location.hash.slice(1)))requestAnimationFrame(()=>reade
   }catch(e){status.textContent=e.message==='limit'?'Too many messages. Please try again later.':'We couldn’t confirm delivery. Please try again.'}
   finally{clearTimeout(timer);topic.disabled=field.disabled=false;update()}
  };
-})();</script><button id="p2v-privacy" type="button" aria-controls="p2v-choice">Privacy &amp; analytics</button><aside id="p2v-choice" role="region" aria-label="Privacy &amp; analytics" hidden><p>Allow Google Analytics to measure page views and outbound clicks? We use analytics cookies only if you agree.</p><details><summary>Privacy &amp; analytics</summary><p>With your permission, Google Analytics uses cookies to measure visits and outbound clicks on paper2video.org. Google receives page and link information, referring sites and device data. We exclude site search terms and disable advertising features. <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer" target="_blank">How Google uses data</a>.</p><p>This browser remembers your choice for 180 days. Change it anytime using Privacy &amp; analytics at the bottom of any page. Decline to stop future measurement and clear our analytics cookies.</p></details><div><button type="button" data-no>Decline</button><button type="button" data-yes>Allow</button></div></aside><script>(function(){
+})();</script><button id="p2v-privacy" type="button" aria-controls="p2v-choice">Privacy &amp; analytics</button><aside id="p2v-choice" role="region" aria-label="Privacy &amp; analytics" hidden><p>Allow Google Analytics to measure page views and outbound clicks? We use analytics cookies only if you agree.</p><details><summary>Privacy &amp; analytics</summary><p>With your permission, Google Analytics uses cookies to measure visits and outbound clicks on paper2video.org. Google receives page and link information, referring sites, link source tags and device data. We exclude site search terms and disable advertising features. <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer" target="_blank">How Google uses data</a>.</p><p>This browser remembers your choice for 180 days. Change it anytime using Privacy &amp; analytics at the bottom of any page. Decline to stop future measurement and clear our analytics cookies.</p></details><div><button type="button" data-no>Decline</button><button type="button" data-yes>Allow</button></div></aside><script>(function(){
   'use strict';
   const id='G-L1DXEN60GE',key='p2v:analytics:v1',panel=document.getElementById('p2v-choice'),settings=document.getElementById('p2v-privacy'),details=panel.querySelector('details'),yes=panel.querySelector('[data-yes]'),no=panel.querySelector('[data-no]');
   const live=location.origin==='https://paper2video.org', disable='ga-disable-'+id;
@@ -295,7 +295,10 @@ if(narrow.matches&&named(location.hash.slice(1)))requestAnimationFrame(()=>reade
     window.p2vPrivateSearch=true;started=true;window[disable]=false;
     const canonical=document.querySelector('link[rel=canonical]').href;
     const ref=(()=>{try{return new URL(document.referrer).origin+'/'}catch{return ''}})();
-    const safe={page_location:canonical,page_referrer:ref,page_title:document.title};
+    // Keep only fixed-shape link source tags from the address, never other parameters.
+    const tagged=new URL(canonical);
+    for(const k of ['utm_source','utm_medium','utm_campaign']){const v=address.searchParams.get(k);if(v&&/^[a-z0-9_-]{1,40}$/.test(v)&&(k==='utm_source'||tagged.searchParams.has('utm_source')))tagged.searchParams.set(k,v)}
+    const safe={page_location:tagged.href,page_referrer:ref,page_title:document.title};
     window.dataLayer=window.dataLayer||[];
     function gtag(){window.dataLayer.push(arguments)}
     gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
